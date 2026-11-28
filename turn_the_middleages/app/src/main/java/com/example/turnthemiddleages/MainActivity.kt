@@ -41,6 +41,10 @@ class MainActivity : ComponentActivity(), SensorEventListener {
 
         var currentlevel = levelhandler.loadLevel()
 
+        if (currentlevel >=0) {
+            currentlevel = 1
+        }
+
         val startbutton = findViewById<Button>(R.id.start)
 
         if (currentlevel != 0) {
@@ -82,7 +86,7 @@ class MainActivity : ComponentActivity(), SensorEventListener {
             .setInterpolator(DecelerateInterpolator())
             .withEndAction {
                 view.animate()
-                    .translationY(0f)
+                    .translationY(200f)
                     .setDuration(500)
                     .setInterpolator(AccelerateInterpolator())
                     .withEndAction { onEnd?.invoke() }

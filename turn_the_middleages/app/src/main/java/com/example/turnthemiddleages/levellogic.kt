@@ -31,8 +31,12 @@ class levellogic : ComponentActivity(), SensorEventListener {
 
         handler = levelhandler(this) { loadview(1) }
         var currentlevel = handler.loadLevel()
+        if (currentlevel <= 0) {
+            currentlevel = 1
+            handler.saveLevel(currentlevel)
+        }
 
-        if (currentlevel > 4) {
+        if (currentlevel > 10) {
             setContentView(R.layout.everyleveldone)
             val restartbutton = findViewById<Button>(R.id.restart)
             restartbutton.setOnClickListener {
@@ -75,7 +79,11 @@ class levellogic : ComponentActivity(), SensorEventListener {
                 menulayout.visibility = View.GONE
             }
             minusonelevel.setOnClickListener {
-                currentlevel -= 1
+                currentlevel += 1
+                //TODO: exchange + to -
+                if (currentlevel < 1) {
+                    currentlevel = 1
+                }
                 handler.saveLevel(currentlevel)
                 recreate()
             }
@@ -110,17 +118,63 @@ class levellogic : ComponentActivity(), SensorEventListener {
                 RectF(2500f, 1650f, 2900f, 1700f),
                 RectF(3000f, 1700f, 3500f, 1750f)
             )
+            4 -> listOf(
+                RectF(300f, 1750f, 650f, 1800f),
+                RectF(800f, 1400f, 850f, 1450f),
+                RectF(1200f, 1100f, 1600f, 1150f),
+                RectF(1900f, 1200f, 2500f, 1250f),
+                RectF(2500f, 1650f, 2900f, 1700f),
+                RectF(3000f, 1500f, 3500f, 1550f)
+            )
+            5 -> listOf(
+                RectF(600f, 1650f, 750f, 1700f),
+                RectF(100f, 1200f, 250f, 1250f),
+                RectF(1100f, 1500f, 1500f, 1550f),
+                RectF(1800f, 1200f, 1900f, 1250f),
+                RectF(2100f, 1650f, 2600f, 1700f),
+                RectF(3000f, 1300f, 3200f, 1350f)
+            )
+            6 -> listOf(
+                RectF(800f, 850f, 950f, 900f),
+                RectF(200f, 700f, 450f, 750f),
+                RectF(1200f, 500f, 1600f, 550f),
+                RectF(2400f, 1650f, 2700f, 1700f),
+                RectF(3000f, 1700f, 3500f, 1750f)
+            )
+            7 -> listOf(
+                RectF(800f, 1150f, 950f, 1200f),
+                RectF(200f, 700f, 450f, 750f),
+                RectF(1400f, 1100f, 1600f, 1150f),
+                RectF(2300f, 1450f, 2700f, 1500f),
+                RectF(3000f, 1300f, 3500f, 1350f)
+            )
+            8 -> listOf(
+                RectF(600f, 1650f, 950f, 1700f),
+                RectF(100f, 1200f, 450f, 1250f),
+                RectF(1200f, 1500f, 1600f, 1550f),
+                RectF(1800f, 1200f, 2200f, 1250f),
+                RectF(2500f, 1650f, 2900f, 1700f),
+                RectF(3000f, 1700f, 3500f, 1750f)
+            )
+            9 -> listOf(
+                RectF(600f, 1650f, 950f, 1700f),
+                RectF(300f, 1600f, 450f, 1650f),
+                RectF(1100f, 1500f, 1300f, 1550f),
+                RectF(1600f, 1200f, 2000f, 1250f),
+                RectF(2500f, 1750f, 2700f, 1800f),
+                RectF(3000f, 1500f, 3500f, 1550f)
+            )
             else -> listOf(
-                RectF(600f, 1550f, 950f, 1600f),
-                RectF(745f, 1200f, 1195f, 1250f),
-                RectF(1000f, 900f, 1500f, 950f),
-                RectF(2000f, 1550f, 2250f, 1600f),
-                RectF(2000f, 1550f, 2250f, 1600f),
-                RectF(2800f, 1700f, 3500f, 1750f)
+                RectF(100f, 550f, 250f, 600f),
+                RectF(745f, 500f, 795f, 550f),
+                RectF(1000f, 900f, 1200f, 950f),
+                RectF(1900f, 1550f, 2050f, 1600f),
+                RectF(2000f, 1200f, 2250f, 1250f),
+                RectF(2800f, 1500f, 3500f, 1550f)
             )
         }
 
-        if (currentlevel == 4) {
+        if (currentlevel == 10) {
             gameView?.loadLevel(currentlevelplatforms, true)
         } else {
             gameView?.loadLevel(currentlevelplatforms, false)
@@ -211,7 +265,8 @@ class levellogic : ComponentActivity(), SensorEventListener {
                 2 -> {
                     setContentView(R.layout.youloose)
                     findViewById<Button>(R.id.retry).setOnClickListener {
-                        handler.saveLevel(1)
+                        //handler.saveLevel(1)
+                        // TODO: reactivate handler.savelevel(1)
                         recreate()
                     }
                 }
