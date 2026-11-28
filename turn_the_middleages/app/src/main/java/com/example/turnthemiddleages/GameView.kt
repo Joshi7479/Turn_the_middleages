@@ -51,7 +51,7 @@ class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(cont
     )
     private var goalrectF = RectF(3950f, groundY - 100f, 4000f, groundY)
 
-    private val backgroundbitmap: Bitmap = BitmapFactory.decodeResource(resources, R.drawable.background)
+    private var backgroundbitmap: Bitmap = BitmapFactory.decodeResource(resources, R.drawable.background)
     private val backgroundRect = Rect()
     private val playerbitmap: Bitmap = BitmapFactory.decodeResource(resources, R.drawable.player)
     private val playerRect = RectF()
@@ -185,11 +185,14 @@ class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(cont
         moveLeft = true
     }
 
-    fun loadLevel(newPlatforms: List<RectF>) {
+    fun loadLevel(newPlatforms: List<RectF>, islastlevel: Boolean) {
         platforms = newPlatforms
         playerX = 200f
         playerY = 0f
         velocityY = 0f
         cameraX = 0f
+        if (islastlevel) {
+            backgroundbitmap = BitmapFactory.decodeResource(resources, R.drawable.background_lastlevel)
+        }
     }
 }

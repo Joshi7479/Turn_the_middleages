@@ -16,6 +16,8 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center|top"
         android:gravity="center"
+        android:background="@color/red"
+        android:textSize="25dp"
         android:text="@string/lockorientation"/>
 
     <Button

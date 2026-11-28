@@ -3,13 +3,21 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <com.example.turnthemiddleages.GameView
-        android:id="@+id/gameView"
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="match_parent"
+        android:id="@+id/gameviewlayout">
+
+        <com.example.turnthemiddleages.GameView
+            android:id="@+id/gameView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+    </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
+        android:id="@+id/topbar"
         android:layout_height="wrap_content"
         android:orientation="horizontal">
 
@@ -34,11 +42,46 @@
             android:text="☰" />
     </LinearLayout>
 
-    <include
-        android:id="@+id/menuOverlay"
-        layout="@layout/menu"
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:visibility="gone" />
+        android:visibility="gone"
+        android:id="@+id/menulayout">
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:src="@drawable/background"
+            android:scaleType="centerCrop"/>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <Button
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="←"
+                android:id="@+id/golevelback"/>
+
+            <Button
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:id="@+id/resume"
+                android:text="▶"
+                android:layout_gravity="center"/>
+
+            <Button
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="↻"
+                android:id="@+id/restart"/>
+
+        </LinearLayout>
+
+    </FrameLayout>
 
 </RelativeLayout>

@@ -3,15 +3,15 @@
     <string name="app_name">Turn the Middleages</string>
     <string name="not_supported">Ups, Entschuldigung, aber es sieht so aus, als würde dein Gerät nicht unterstützt...</string>
     <string name="introduction">Hurra!!! Ich wusste, dass es funktioniert! Hallo, Fremder, ich bin so froh zu sehen, dass du meine Erfindung gefunden hast. Bitte warte kurz, ich verbinde mich.</string>
-    <string name="tryit">Probiere es aus: Hebe dein Gerät schnell nach oben!</string>
-    <string name="lockorientation">\n\n\n\nBitte automatisches Drehen deaktivieren!</string>
+    <string name="tryit">Aber ich brauche deine Hilfe. Auf der anderen Seite unserer Welt ist ein Kristall, den ich brauche, doch der Weg ist gefährlich!\nZum Glück kann ich mich immer wieder klonen. Aber du musst den Klon steuern!\nWenn du bereit bist zu starten: Hebe dein Gerät schnell nach oben.</string>
+    <string name="lockorientation">Bitte automatisches Drehen IMMER vor dem Spielen deaktivieren! Besonders auf Tablets mit Android 16 und neuer.</string>
     <string name="commingsoon">Hier gibt es nichts zu sehen...\nFür mehr Informationen und Updates, besuche mich auf GitHub:\ngithub.com/Joshi7479 </string>
-    <string name="introductiontwo">Was kann meine Erfindung? Also mal davon abgesehen, dass wir über 500 Jahre auseinander sind?\nDu kannst uns helfen, in dem du das Gerät bewegst. Cool, oder?</string>
+    <string name="introductiontwo">Was kann meine Erfindung? Also mal davon abgesehen, dass wir über 500 Jahre auseinander sind?\nDu kannst einen Klon von mir bewegen, in dem du das Gerät bewegst. Cool, oder?</string>
     <string name="start">Start</string>
-    <string name="youwon">Du hast gewonnen!</string>
-    <string name="newlevels">Neue Level kommen bald.</string>
-    <string name="restart">Starte von vorne</string>
+    <string name="youwon">Du hast es geschafft! Aber der Kristall ist immer noch weit weg...</string>
+    <string name="newlevels">Du hast den magischen Kristall gefunden! Danke dir..</string>
+    <string name="restart">Starte ab Mision 1 von vorne</string>
     <string name="retry">Versuche es erneut</string>
     <string name="youloose">Upsi, du hast verloren!</string>
-    <string name="nextlevel">Nächstes Level starten</string>
+    <string name="nextlevel">Nächste Mission starten</string>
 </resources>

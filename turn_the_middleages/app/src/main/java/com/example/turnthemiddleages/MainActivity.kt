@@ -14,6 +14,10 @@ import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.activity.ComponentActivity
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.seconds
 
 class MainActivity : ComponentActivity(), SensorEventListener {
 
@@ -54,14 +58,17 @@ class MainActivity : ComponentActivity(), SensorEventListener {
             setContentView(R.layout.introduction)
             val progressbar = findViewById<ProgressBar>(R.id.connectbar)
             val textfield = findViewById<TextView>(R.id.textfield)
-            textfield.setText(R.string.introduction)
-            textfield.setOnClickListener {
+            currentlevel = 1
+            levelhandler.saveLevel(currentlevel)
+            prof = findViewById(R.id.prof)
+            lifecycleScope.launch {
+                textfield.setText(R.string.introduction)
+                delay(2.seconds)
                 textfield.setText(R.string.introductiontwo)
-                Thread.sleep(2000)
-                prof = findViewById(R.id.prof)
+                delay(5.seconds)
                 progressbar.visibility = View.GONE
                 prof?.visibility = View.VISIBLE
-                textfield.text = getString(R.string.tryit)
+                textfield.setText(R.string.tryit)
                 gravityInitialized = false
                 waitingForLift = true
             }

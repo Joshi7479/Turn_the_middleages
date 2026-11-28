@@ -7,9 +7,13 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Bundle
 import android.view.Surface
+import android.view.View
 import android.widget.Button
+import android.widget.FrameLayout
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.ComponentActivity
+import androidx.annotation.FractionRes
 
 class levellogic : ComponentActivity(), SensorEventListener {
 
@@ -54,14 +58,21 @@ class levellogic : ComponentActivity(), SensorEventListener {
 
         val menubutton = findViewById<TextView>(R.id.menu)
         menubutton.setOnClickListener {
-            setContentView(R.layout.menu)
             gameView?.pause()
+            val topbar = findViewById<LinearLayout>(R.id.topbar)
+            val gameviewlayout = findViewById<LinearLayout>(R.id.gameviewlayout)
+            val menulayout = findViewById<FrameLayout>(R.id.menulayout)
+            topbar.visibility = View.GONE
+            gameviewlayout.visibility = View.GONE
+            menulayout.visibility = View.VISIBLE
             val resumebutton = findViewById<Button>(R.id.resume)
             val minusonelevel = findViewById<Button>(R.id.golevelback)
             val restartbutton = findViewById<Button>(R.id.restart)
             resumebutton.setOnClickListener {
-                setContentView(R.layout.gameview)
                 gameView?.resume()
+                topbar.visibility = View.VISIBLE
+                gameviewlayout.visibility = View.VISIBLE
+                menulayout.visibility = View.GONE
             }
             minusonelevel.setOnClickListener {
                 currentlevel -= 1
@@ -92,13 +103,6 @@ class levellogic : ComponentActivity(), SensorEventListener {
                 RectF(3000f, 1700f, 3500f, 1750f)
             )
             3 -> listOf(
-                RectF(600f, 1550f, 950f, 1600f),
-                RectF(745f, 1200f, 1195f, 1250f),
-                RectF(1000f, 900f, 1500f, 950f),
-                RectF(2000f, 1550f, 2250f, 1600f),
-                RectF(2000f, 1550f, 2250f, 1600f),
-            )
-            else -> listOf(
                 RectF(600f, 1650f, 950f, 1700f),
                 RectF(100f, 1200f, 450f, 1250f),
                 RectF(1200f, 1500f, 1600f, 1550f),
@@ -106,9 +110,21 @@ class levellogic : ComponentActivity(), SensorEventListener {
                 RectF(2500f, 1650f, 2900f, 1700f),
                 RectF(3000f, 1700f, 3500f, 1750f)
             )
+            else -> listOf(
+                RectF(600f, 1550f, 950f, 1600f),
+                RectF(745f, 1200f, 1195f, 1250f),
+                RectF(1000f, 900f, 1500f, 950f),
+                RectF(2000f, 1550f, 2250f, 1600f),
+                RectF(2000f, 1550f, 2250f, 1600f),
+                RectF(2800f, 1700f, 3500f, 1750f)
+            )
         }
 
-        gameView?.loadLevel(currentlevelplatforms)
+        if (currentlevel == 4) {
+            gameView?.loadLevel(currentlevelplatforms, true)
+        } else {
+            gameView?.loadLevel(currentlevelplatforms, false)
+        }
         levelview.text = currentlevel.toString()
     }
 
@@ -195,6 +211,7 @@ class levellogic : ComponentActivity(), SensorEventListener {
                 2 -> {
                     setContentView(R.layout.youloose)
                     findViewById<Button>(R.id.retry).setOnClickListener {
+                        handler.saveLevel(1)
                         recreate()
                     }
                 }
