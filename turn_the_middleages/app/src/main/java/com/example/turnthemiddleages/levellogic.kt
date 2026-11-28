@@ -79,8 +79,7 @@ class levellogic : ComponentActivity(), SensorEventListener {
                 menulayout.visibility = View.GONE
             }
             minusonelevel.setOnClickListener {
-                currentlevel += 1
-                //TODO: exchange + to -
+                currentlevel -= 1
                 if (currentlevel < 1) {
                     currentlevel = 1
                 }
@@ -257,16 +256,19 @@ class levellogic : ComponentActivity(), SensorEventListener {
 
             when (viewnumber) {
                 1 -> {
-                    setContentView(R.layout.levelwon)
-                    findViewById<Button>(R.id.newlevel).setOnClickListener {
+                    if (currentlevel == 10) {
+                        setContentView(R.layout.levelwon)
+                        findViewById<Button>(R.id.newlevel).setOnClickListener {
+                            recreate()
+                        }
+                    } else {
                         recreate()
                     }
                 }
                 2 -> {
                     setContentView(R.layout.youloose)
                     findViewById<Button>(R.id.retry).setOnClickListener {
-                        //handler.saveLevel(1)
-                        // TODO: reactivate handler.savelevel(1)
+                        handler.saveLevel(1)
                         recreate()
                     }
                 }
