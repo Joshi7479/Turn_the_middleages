@@ -1,0 +1,207 @@
+package com.example.turnthemiddleages
+
+import android.graphics.RectF
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+import android.os.Bundle
+import android.view.Surface
+import android.widget.Button
+import android.widget.TextView
+import androidx.activity.ComponentActivity
+
+class levellogic : ComponentActivity(), SensorEventListener {
+
+    private var gameView: GameView? = null
+    private var sensorManager: SensorManager? = null
+    private var accSensor: Sensor? = null
+    private val gravity = FloatArray(3)
+    private var gravityInitialized = false
+    private var tiltDirection = 0
+    private val tiltOn = 20f
+    private lateinit var handler: levelhandler
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        handler = levelhandler(this) { loadview(1) }
+        var currentlevel = handler.loadLevel()
+
+        if (currentlevel > 4) {
+            setContentView(R.layout.everyleveldone)
+            val restartbutton = findViewById<Button>(R.id.restart)
+            restartbutton.setOnClickListener {
+                handler.saveLevel(1)
+                recreate()
+            }
+            return
+        }
+
+        sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
+        accSensor = sensorManager?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+        if (accSensor == null) {
+            setContentView(R.layout.device_is_not_supported)
+            return
+        }
+        setContentView(R.layout.gameview)
+        val levelview = findViewById<TextView>(R.id.levelview)
+        gameView = findViewById(R.id.gameView)
+
+        gameView?.onGoalReached = { handler.leveldone(true) }
+        gameView?.onFailed = { loadview(2) }
+        gameView?.pause()
+
+        val menubutton = findViewById<TextView>(R.id.menu)
+        menubutton.setOnClickListener {
+            setContentView(R.layout.menu)
+            gameView?.pause()
+            val resumebutton = findViewById<Button>(R.id.resume)
+            val minusonelevel = findViewById<Button>(R.id.golevelback)
+            val restartbutton = findViewById<Button>(R.id.restart)
+            resumebutton.setOnClickListener {
+                setContentView(R.layout.gameview)
+                gameView?.resume()
+            }
+            minusonelevel.setOnClickListener {
+                currentlevel -= 1
+                handler.saveLevel(currentlevel)
+                recreate()
+            }
+            restartbutton.setOnClickListener {
+                handler.saveLevel(currentlevel)
+                recreate()
+            }
+        }
+
+        val currentlevelplatforms = when (currentlevel) {
+            1 -> listOf(
+                RectF(600f, 1650f, 950f, 1700f),
+                RectF(100f, 1200f, 450f, 1250f),
+                RectF(1200f, 1300f, 1600f, 1350f),
+                RectF(1800f, 1200f, 2200f, 1250f),
+                RectF(2500f, 1650f, 2900f, 1700f),
+                RectF(3000f, 1700f, 3500f, 1750f)
+            )
+            2 -> listOf(
+                RectF(600f, 1650f, 950f, 1700f),
+                RectF(100f, 1200f, 450f, 1250f),
+                RectF(1200f, 1500f, 1600f, 1550f),
+                RectF(2000f, 1500f, 2200f, 1550f),
+                RectF(2500f, 1650f, 2900f, 1700f),
+                RectF(3000f, 1700f, 3500f, 1750f)
+            )
+            3 -> listOf(
+                RectF(600f, 1550f, 950f, 1600f),
+                RectF(745f, 1200f, 1195f, 1250f),
+                RectF(1000f, 900f, 1500f, 950f),
+                RectF(2000f, 1550f, 2250f, 1600f),
+                RectF(2000f, 1550f, 2250f, 1600f),
+            )
+            else -> listOf(
+                RectF(600f, 1650f, 950f, 1700f),
+                RectF(100f, 1200f, 450f, 1250f),
+                RectF(1200f, 1500f, 1600f, 1550f),
+                RectF(1800f, 1200f, 2200f, 1250f),
+                RectF(2500f, 1650f, 2900f, 1700f),
+                RectF(3000f, 1700f, 3500f, 1750f)
+            )
+        }
+
+        gameView?.loadLevel(currentlevelplatforms)
+        levelview.text = currentlevel.toString()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        gameView?.let { gv ->
+            gv.resume()
+            gravityInitialized = false
+            tiltDirection = 0
+            accSensor?.let { sensor ->
+                sensorManager?.registerListener(this, sensor, SensorManager.SENSOR_DELAY_GAME)
+            }
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        sensorManager?.unregisterListener(this)
+        gameView?.pause()
+    }
+
+    override fun onSensorChanged(event: SensorEvent?) {
+        val gv = gameView ?: return
+        if (event == null || event.sensor.type != Sensor.TYPE_ACCELEROMETER) return
+
+        if (!gravityInitialized) {
+            event.values.copyInto(gravity, endIndex = 3)
+            gravityInitialized = true
+            return
+        }
+
+        val alpha = 0.8f
+        for (i in 0..2) {
+            gravity[i] = alpha * gravity[i] + (1 - alpha) * event.values[i]
+        }
+
+        val lx = event.values[0] - gravity[0]
+        val ly = event.values[1] - gravity[1]
+        val lz = event.values[2] - gravity[2]
+
+        val gNorm = kotlin.math.sqrt(
+            gravity[0] * gravity[0] + gravity[1] * gravity[1] + gravity[2] * gravity[2]
+        )
+        if (gNorm < 1f) return
+
+        val up = (lx * gravity[0] + ly * gravity[1] + lz * gravity[2]) / gNorm
+
+        if (up > 6f) {
+            gv.jump()
+        }
+
+        val screenX = when (gv.display?.rotation) {
+            Surface.ROTATION_90 -> -gravity[1]
+            Surface.ROTATION_180 -> -gravity[0]
+            Surface.ROTATION_270 -> gravity[1]
+            else -> gravity[0]
+        }
+
+        val sinTilt = (-screenX / gNorm).coerceIn(-1f, 1f)
+        val tilt = Math.toDegrees(kotlin.math.asin(sinTilt).toDouble()).toFloat()
+
+        if (tilt > tiltOn) {
+            gv.moveRight()
+        } else if (tilt < -tiltOn) {
+            gv.moveLeft()
+        }
+    }
+
+    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+
+    fun loadview(viewnumber: Int) {
+        val currentlevel = handler.loadLevel()
+        runOnUiThread {
+            gameView?.pause()
+            gameView = null
+
+            when (viewnumber) {
+                1 -> {
+                    setContentView(R.layout.levelwon)
+                    findViewById<Button>(R.id.newlevel).setOnClickListener {
+                        recreate()
+                    }
+                }
+                2 -> {
+                    setContentView(R.layout.youloose)
+                    findViewById<Button>(R.id.retry).setOnClickListener {
+                        recreate()
+                    }
+                }
+                else -> {
+                    handler.saveLevel(currentlevel)
+                }
+            }
+        }
+    }
+}
