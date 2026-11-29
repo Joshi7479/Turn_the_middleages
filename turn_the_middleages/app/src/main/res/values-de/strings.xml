@@ -15,6 +15,6 @@
     <string name="restart">Starte ab Mision 1 von vorne</string>
     <string name="retry">Versuche es erneut</string>
     <string name="youloose">Upsi, du hast verloren!</string>
-    <string name="bestscore">Bei deinem besten Versuch hast du so viele Minuten gebraucht::</string>
+    <string name="bestscore">Bei deinem besten Versuch hast du so viele Minuten gebraucht: </string>
     <string name="nextlevel">Nächste Mission starten</string>
 </resources>

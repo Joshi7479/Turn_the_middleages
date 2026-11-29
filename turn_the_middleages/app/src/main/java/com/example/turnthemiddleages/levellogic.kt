@@ -58,8 +58,10 @@ class levellogic : ComponentActivity(), SensorEventListener {
             val restartbutton = findViewById<Button>(R.id.restart)
             val scoreview = findViewById<TextView>(R.id.score)
             val deathscoreview = findViewById<TextView>(R.id.deathscore)
+            val bestscoreview = findViewById<TextView>(R.id.bestscore)
             deathscoreview.setText(getString(R.string.deathscrore) + handler.loaddeathnumber().toString())
             scoreview.text = String.format(getString(R.string.score) + "%02d:%02d", handler.loadTime() / 60, handler.loadTime() % 60)
+            bestscoreview.text = String.format(getString(R.string.bestscore) + "%02d:%02d", handler.loadbesttime() / 60, handler.loadbesttime() % 60)
 
             restartbutton.setOnClickListener {
                 handler.saveBestTime()
@@ -282,6 +284,7 @@ class levellogic : ComponentActivity(), SensorEventListener {
             stopTimer()
             val savedTime = handler.loadTime()
             neededtime += savedTime
+            handler.saveTime(neededtime)
             gameView?.pause()
             gameView = null
             when (viewnumber) {
