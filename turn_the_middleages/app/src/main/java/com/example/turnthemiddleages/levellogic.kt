@@ -13,6 +13,11 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.ComponentActivity
+import android.os.Build
+import android.content.Context
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import androidx.annotation.FractionRes
 
 class levellogic : ComponentActivity(), SensorEventListener {
@@ -23,7 +28,7 @@ class levellogic : ComponentActivity(), SensorEventListener {
     private val gravity = FloatArray(3)
     private var gravityInitialized = false
     private var tiltDirection = 0
-    private val tiltOn = 20f
+    private val tiltOn = 10f
     private lateinit var handler: levelhandler
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -40,7 +45,7 @@ class levellogic : ComponentActivity(), SensorEventListener {
             setContentView(R.layout.everyleveldone)
             val restartbutton = findViewById<Button>(R.id.restart)
             restartbutton.setOnClickListener {
-                handler.saveLevel(1)
+                handler.saveLevel(0)
                 recreate()
             }
             return
@@ -61,6 +66,7 @@ class levellogic : ComponentActivity(), SensorEventListener {
         gameView?.pause()
 
         val menubutton = findViewById<TextView>(R.id.menu)
+        
         menubutton.setOnClickListener {
             gameView?.pause()
             val topbar = findViewById<LinearLayout>(R.id.topbar)
@@ -96,16 +102,16 @@ class levellogic : ComponentActivity(), SensorEventListener {
             1 -> listOf(
                 RectF(600f, 1650f, 950f, 1700f),
                 RectF(100f, 1200f, 450f, 1250f),
-                RectF(1200f, 1300f, 1600f, 1350f),
-                RectF(1800f, 1200f, 2200f, 1250f),
+                RectF(1200f, 1500f, 1600f, 1550f),
+                RectF(2000f, 1500f, 2200f, 1550f),
                 RectF(2500f, 1650f, 2900f, 1700f),
                 RectF(3000f, 1700f, 3500f, 1750f)
             )
             2 -> listOf(
                 RectF(600f, 1650f, 950f, 1700f),
                 RectF(100f, 1200f, 450f, 1250f),
-                RectF(1200f, 1500f, 1600f, 1550f),
-                RectF(2000f, 1500f, 2200f, 1550f),
+                RectF(1200f, 1300f, 1600f, 1350f),
+                RectF(1800f, 1200f, 2200f, 1250f),
                 RectF(2500f, 1650f, 2900f, 1700f),
                 RectF(3000f, 1700f, 3500f, 1750f)
             )
@@ -130,7 +136,7 @@ class levellogic : ComponentActivity(), SensorEventListener {
                 RectF(100f, 1200f, 250f, 1250f),
                 RectF(1100f, 1500f, 1500f, 1550f),
                 RectF(1800f, 1200f, 1900f, 1250f),
-                RectF(2100f, 1650f, 2600f, 1700f),
+                RectF(2300f, 1650f, 2800f, 1700f),
                 RectF(3000f, 1300f, 3200f, 1350f)
             )
             6 -> listOf(
@@ -144,7 +150,7 @@ class levellogic : ComponentActivity(), SensorEventListener {
                 RectF(800f, 1150f, 950f, 1200f),
                 RectF(200f, 700f, 450f, 750f),
                 RectF(1400f, 1100f, 1600f, 1150f),
-                RectF(2300f, 1450f, 2700f, 1500f),
+                RectF(2100f, 1450f, 2700f, 1500f),
                 RectF(3000f, 1300f, 3500f, 1350f)
             )
             8 -> listOf(
@@ -172,7 +178,7 @@ class levellogic : ComponentActivity(), SensorEventListener {
                 RectF(2800f, 1500f, 3500f, 1550f)
             )
         }
-
+        vibration(this, 50)
         if (currentlevel == 10) {
             gameView?.loadLevel(currentlevelplatforms, true)
         } else {
@@ -225,7 +231,8 @@ class levellogic : ComponentActivity(), SensorEventListener {
 
         val up = (lx * gravity[0] + ly * gravity[1] + lz * gravity[2]) / gNorm
 
-        if (up > 6f) {
+        if (up > 4f) {
+            vibration(this, 50)
             gv.jump()
         }
 
@@ -257,6 +264,7 @@ class levellogic : ComponentActivity(), SensorEventListener {
             when (viewnumber) {
                 1 -> {
                     if (currentlevel == 10) {
+                        vibration(this, 100)
                         setContentView(R.layout.levelwon)
                         findViewById<Button>(R.id.newlevel).setOnClickListener {
                             recreate()
@@ -266,9 +274,12 @@ class levellogic : ComponentActivity(), SensorEventListener {
                     }
                 }
                 2 -> {
+                    vibration(this, 300)
                     setContentView(R.layout.youloose)
                     findViewById<Button>(R.id.retry).setOnClickListener {
-                        handler.saveLevel(1)
+                        if (handler.loadHardcore() == true) {
+                            handler.saveLevel(1)
+                        }
                         recreate()
                     }
                 }
@@ -278,4 +289,11 @@ class levellogic : ComponentActivity(), SensorEventListener {
             }
         }
     }
+    fun vibration(context: Context, duration: Long) {
+        val vibratorManager = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager
+        val vibrator = vibratorManager.defaultVibrator
+        val effect = VibrationEffect.createOneShot(duration, VibrationEffect.DEFAULT_AMPLITUDE)
+        vibrator.vibrate(effect)
+    }
+
 }

@@ -10,6 +10,7 @@ import android.view.View
 import android.view.animation.AccelerateInterpolator
 import android.view.animation.DecelerateInterpolator
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
@@ -41,11 +42,18 @@ class MainActivity : ComponentActivity(), SensorEventListener {
 
         var currentlevel = levelhandler.loadLevel()
 
-        if (currentlevel >=0) {
-            currentlevel = 1
+        if (currentlevel > 0) {
+            startActivity(Intent(this, levellogic::class.java))
+            finish()
+            return
         }
 
         val startbutton = findViewById<Button>(R.id.start)
+        val hardcorecheckbox = findViewById<CheckBox>(R.id.hardcore)
+
+        hardcorecheckbox.setOnClickListener {
+            levelhandler.saveHardcore(hardcorecheckbox.isChecked)
+        }
 
         if (currentlevel != 0) {
             startActivity(Intent(this@MainActivity, levellogic::class.java))
@@ -62,7 +70,6 @@ class MainActivity : ComponentActivity(), SensorEventListener {
             setContentView(R.layout.introduction)
             val progressbar = findViewById<ProgressBar>(R.id.connectbar)
             val textfield = findViewById<TextView>(R.id.textfield)
-            currentlevel = 1
             levelhandler.saveLevel(currentlevel)
             prof = findViewById(R.id.prof)
             lifecycleScope.launch {
@@ -75,6 +82,7 @@ class MainActivity : ComponentActivity(), SensorEventListener {
                 textfield.setText(R.string.tryit)
                 gravityInitialized = false
                 waitingForLift = true
+                currentlevel = 1
             }
         }
     }
