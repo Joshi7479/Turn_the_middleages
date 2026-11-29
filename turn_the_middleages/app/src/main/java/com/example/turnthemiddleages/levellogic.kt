@@ -21,10 +21,12 @@ import android.os.VibratorManager
 import androidx.annotation.FractionRes
 import androidx.lifecycle.lifecycleScope
 import android.os.SystemClock
+import android.widget.EditText
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Job
+import android.view.inputmethod.EditorInfo
 
 class levellogic : ComponentActivity(), SensorEventListener {
 
@@ -53,7 +55,7 @@ class levellogic : ComponentActivity(), SensorEventListener {
         }
         playedLevel = currentlevel
 
-        if (currentlevel > 10) {
+        if (currentlevel > 16) {
             setContentView(R.layout.everyleveldone)
             val restartbutton = findViewById<Button>(R.id.restart)
             val scoreview = findViewById<TextView>(R.id.score)
@@ -121,7 +123,6 @@ class levellogic : ComponentActivity(), SensorEventListener {
             }
             minusonelevel.setOnClickListener {
                 currentlevel -= 1
-                //TODO: + zu - austauschen!
                 if (currentlevel < 1) {
                     currentlevel = 1
                 }
@@ -214,6 +215,59 @@ class levellogic : ComponentActivity(), SensorEventListener {
                 RectF(3000f, 1500f, 3500f, 1550f)
             )
 
+            10 -> listOf(
+                RectF(300f, 1750f, 650f, 1800f),
+                RectF(800f, 1400f, 850f, 1450f),
+                RectF(1200f, 1100f, 1600f, 1150f),
+                RectF(1900f, 1200f, 2500f, 1250f),
+                RectF(2500f, 1650f, 2900f, 1700f),
+                RectF(3000f, 1500f, 3500f, 1550f)
+            )
+
+            11 -> listOf(
+                RectF(550f, 1750f, 650f, 1800f),
+                RectF(100f, 1300f, 200f, 1350f),
+                RectF(900f, 1500f, 1100f, 1550f),
+                RectF(1400f, 1700f, 1500f, 1750f),
+                RectF(1800f, 1700f, 2000f, 1750f),
+                RectF(2300f, 1350f, 2800f, 1400f),
+                RectF(3000f, 1700f, 3200f, 1750f)
+            )
+
+            12 -> listOf(
+                RectF(800f, 850f, 950f, 900f),
+                RectF(200f, 700f, 450f, 750f),
+                RectF(1200f, 500f, 1600f, 550f),
+                RectF(2400f, 1650f, 2700f, 1700f),
+                RectF(3000f, 1700f, 3500f, 1750f)
+            )
+
+            13 -> listOf(
+                RectF(800f, 1150f, 950f, 1200f),
+                RectF(200f, 700f, 450f, 750f),
+                RectF(1400f, 1100f, 1600f, 1150f),
+                RectF(2100f, 1450f, 2700f, 1500f),
+                RectF(3000f, 1300f, 3500f, 1350f)
+            )
+
+            14 -> listOf(
+                RectF(600f, 1650f, 950f, 1700f),
+                RectF(100f, 1200f, 450f, 1250f),
+                RectF(1200f, 1500f, 1600f, 1550f),
+                RectF(1800f, 1200f, 2200f, 1250f),
+                RectF(2500f, 1650f, 2900f, 1700f),
+                RectF(3000f, 1700f, 3500f, 1750f)
+            )
+
+            15 -> listOf(
+                RectF(600f, 1650f, 950f, 1700f),
+                RectF(300f, 1600f, 450f, 1650f),
+                RectF(1100f, 1500f, 1300f, 1550f),
+                RectF(1600f, 1200f, 2000f, 1250f),
+                RectF(2500f, 1750f, 2700f, 1800f),
+                RectF(3000f, 1500f, 3500f, 1550f)
+            )
+
             else -> listOf(
                 RectF(100f, 550f, 250f, 600f),
                 RectF(745f, 500f, 795f, 550f),
@@ -224,7 +278,7 @@ class levellogic : ComponentActivity(), SensorEventListener {
             )
         }
         vibration(this, 50)
-        if (currentlevel == 10) {
+        if (currentlevel == 16) {
             gameView?.loadLevel(currentlevelplatforms, true, false, 0f, 0f, 0f)
         } else if (currentlevel == 8){
             gameView?.loadLevel(currentlevelplatforms, false, true, 1200f, 2000f, 2150f)
@@ -312,7 +366,7 @@ class levellogic : ComponentActivity(), SensorEventListener {
             gameView = null
             when (viewnumber) {
                 1 -> {
-                    if (playedLevel < 10) {
+                    if (playedLevel < 16) {
                         vibration(this, 100)
                         setContentView(R.layout.levelwon)
                         findViewById<TextView>(R.id.levelscore).text = String.format(getString(R.string.score) + "%02d:%02d", neededtime / 60, neededtime % 60)

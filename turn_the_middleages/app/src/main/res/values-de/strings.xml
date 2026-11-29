@@ -7,7 +7,7 @@
     <string name="lockorientation">Bitte automatisches Drehen IMMER vor dem Spielen deaktivieren! Besonders auf Tablets mit Android 16 und neuer.</string>
     <string name="commingsoon">Hier gibt es nichts zu sehen...\nFür mehr Informationen und Updates, besuche mich auf GitHub:\ngithub.com/Joshi7479 </string>
     <string name="introductiontwo">Was kann meine Erfindung? Also mal davon abgesehen, dass wir über 500 Jahre auseinander sind?\nDu kannst einen Klon von mir bewegen, in dem du das Gerät bewegst. Cool, oder?</string>
-    <string name="score">So viele Minuten hast du gebraucht: </string>
+    <string name="score">So viele Minuten hast du gebraucht um hierherzukommen: </string>
     <string name="deathscrore">Du bist so oft gestorben: </string>
     <string name="start">Start</string>
     <string name="youwon">Du hast es geschafft! Aber der Kristall ist immer noch weit weg...</string>
