@@ -230,42 +230,47 @@ class levellogic : ComponentActivity(), SensorEventListener {
                 RectF(900f, 1500f, 1100f, 1550f),
                 RectF(1400f, 1700f, 1500f, 1750f),
                 RectF(1800f, 1700f, 2000f, 1750f),
-                RectF(2300f, 1350f, 2800f, 1400f),
-                RectF(3000f, 1700f, 3200f, 1750f)
+                RectF(2300f, 1550f, 2450f, 1600f),
+                RectF(3000f, 1700f, 3300f, 1750f)
             )
 
             12 -> listOf(
-                RectF(800f, 850f, 950f, 900f),
+                RectF(800f, 1850f, 950f, 1900f),
                 RectF(200f, 700f, 450f, 750f),
-                RectF(1200f, 500f, 1600f, 550f),
-                RectF(2400f, 1650f, 2700f, 1700f),
-                RectF(3000f, 1700f, 3500f, 1750f)
+                RectF(1200f, 1800f, 1600f, 1850f),
+                RectF(2000f, 1650f, 2300f, 1700f),
+                RectF(2000f, 1350f, 2300f, 1400f),
+                RectF(2000f, 1050f, 2300f, 1100f),
+                RectF(2500f, 1300f, 2700f, 1350f),
+                RectF(2900f, 1300f, 2950f, 1350f),
+                RectF(3300f, 1300f, 3350f, 1350f),
             )
 
             13 -> listOf(
                 RectF(800f, 1150f, 950f, 1200f),
-                RectF(200f, 700f, 450f, 750f),
+                RectF(200f, 1300f, 450f, 1350f),
                 RectF(1400f, 1100f, 1600f, 1150f),
                 RectF(2100f, 1450f, 2700f, 1500f),
-                RectF(3000f, 1300f, 3500f, 1350f)
+                RectF(2900f, 1300f, 2950f, 1350f),
+                RectF(3300f, 1300f, 3350f, 1350f),
             )
 
             14 -> listOf(
-                RectF(600f, 1650f, 950f, 1700f),
-                RectF(100f, 1200f, 450f, 1250f),
-                RectF(1200f, 1500f, 1600f, 1550f),
+                RectF(700f, 650f, 850f, 700f),
+                RectF(100f, 200f, 450f, 250f),
+                RectF(1200f, 500f, 1400f, 550f),
                 RectF(1800f, 1200f, 2200f, 1250f),
                 RectF(2500f, 1650f, 2900f, 1700f),
                 RectF(3000f, 1700f, 3500f, 1750f)
             )
 
             15 -> listOf(
-                RectF(600f, 1650f, 950f, 1700f),
+                RectF(600f, 1650f, 750f, 1700f),
                 RectF(300f, 1600f, 450f, 1650f),
                 RectF(1100f, 1500f, 1300f, 1550f),
                 RectF(1600f, 1200f, 2000f, 1250f),
-                RectF(2500f, 1750f, 2700f, 1800f),
-                RectF(3000f, 1500f, 3500f, 1550f)
+                RectF(2500f, 1750f, 2550f, 1800f),
+                RectF(3000f, 1800f, 3200f, 1850f)
             )
 
             else -> listOf(
@@ -280,8 +285,10 @@ class levellogic : ComponentActivity(), SensorEventListener {
         vibration(this, 50)
         if (currentlevel == 16) {
             gameView?.loadLevel(currentlevelplatforms, true, false, 0f, 0f, 0f)
-        } else if (currentlevel == 8){
+        } else if (currentlevel == 8) {
             gameView?.loadLevel(currentlevelplatforms, false, true, 1200f, 2000f, 2150f)
+        } else if (currentlevel == 12) {
+            gameView?.loadLevel(currentlevelplatforms, false, true, 1050f, 2000f, 2300f)
         }else {
             gameView?.loadLevel(currentlevelplatforms, false, false, 0f, 0f ,0f)
         }
