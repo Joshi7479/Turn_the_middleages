@@ -19,6 +19,12 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import androidx.annotation.FractionRes
+import androidx.lifecycle.lifecycleScope
+import android.os.SystemClock
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
 
 class levellogic : ComponentActivity(), SensorEventListener {
 
@@ -30,6 +36,11 @@ class levellogic : ComponentActivity(), SensorEventListener {
     private var tiltDirection = 0
     private val tiltOn = 10f
     private lateinit var handler: levelhandler
+    private var neededtime = 0
+    private var timerJob: Job? = null
+    private var elapsedBeforePause = 0L
+    private var startTime: Long = 0L
+    private var playedLevel = 1
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -40,11 +51,20 @@ class levellogic : ComponentActivity(), SensorEventListener {
             currentlevel = 1
             handler.saveLevel(currentlevel)
         }
+        playedLevel = currentlevel
 
         if (currentlevel > 10) {
             setContentView(R.layout.everyleveldone)
             val restartbutton = findViewById<Button>(R.id.restart)
+            val scoreview = findViewById<TextView>(R.id.score)
+            val deathscoreview = findViewById<TextView>(R.id.deathscore)
+            deathscoreview.setText(getString(R.string.deathscrore) + handler.loaddeathnumber().toString())
+            scoreview.text = String.format(getString(R.string.score) + "%02d:%02d", handler.loadTime() / 60, handler.loadTime() % 60)
+
             restartbutton.setOnClickListener {
+                handler.saveBestTime()
+                handler.resetdeathcounter()
+                handler.saveTime(0)
                 handler.saveLevel(0)
                 recreate()
             }
@@ -59,6 +79,7 @@ class levellogic : ComponentActivity(), SensorEventListener {
         }
         setContentView(R.layout.gameview)
         val levelview = findViewById<TextView>(R.id.levelview)
+        val timeview = findViewById<TextView>(R.id.ticker)
         gameView = findViewById(R.id.gameView)
 
         gameView?.onGoalReached = { handler.leveldone(true) }
@@ -66,7 +87,7 @@ class levellogic : ComponentActivity(), SensorEventListener {
         gameView?.pause()
 
         val menubutton = findViewById<TextView>(R.id.menu)
-        
+
         menubutton.setOnClickListener {
             gameView?.pause()
             val topbar = findViewById<LinearLayout>(R.id.topbar)
@@ -85,7 +106,8 @@ class levellogic : ComponentActivity(), SensorEventListener {
                 menulayout.visibility = View.GONE
             }
             minusonelevel.setOnClickListener {
-                currentlevel -= 1
+                currentlevel += 1
+                //TODO: + zu - austauschen!
                 if (currentlevel < 1) {
                     currentlevel = 1
                 }
@@ -189,13 +211,13 @@ class levellogic : ComponentActivity(), SensorEventListener {
 
     override fun onResume() {
         super.onResume()
-        gameView?.let { gv ->
+        val gv = gameView ?: return
+        gravityInitialized = false
+        tiltDirection = 0
+        accSensor?.let { sensorManager?.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME) }
+        if (findViewById<View>(R.id.menulayout).visibility != View.VISIBLE) {
             gv.resume()
-            gravityInitialized = false
-            tiltDirection = 0
-            accSensor?.let { sensor ->
-                sensorManager?.registerListener(this, sensor, SensorManager.SENSOR_DELAY_GAME)
-            }
+            startTimer()
         }
     }
 
@@ -256,17 +278,20 @@ class levellogic : ComponentActivity(), SensorEventListener {
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
 
     fun loadview(viewnumber: Int) {
-        val currentlevel = handler.loadLevel()
         runOnUiThread {
+            stopTimer()
+            val savedTime = handler.loadTime()
+            neededtime += savedTime
             gameView?.pause()
             gameView = null
-
             when (viewnumber) {
                 1 -> {
-                    if (currentlevel == 10) {
+                    if (playedLevel < 10) {
                         vibration(this, 100)
                         setContentView(R.layout.levelwon)
+                        findViewById<TextView>(R.id.levelscore).text = String.format(getString(R.string.score) + "%02d:%02d", neededtime / 60, neededtime % 60)
                         findViewById<Button>(R.id.newlevel).setOnClickListener {
+                            neededtime = 0
                             recreate()
                         }
                     } else {
@@ -275,6 +300,7 @@ class levellogic : ComponentActivity(), SensorEventListener {
                 }
                 2 -> {
                     vibration(this, 300)
+                    handler.adddeath(1)
                     setContentView(R.layout.youloose)
                     findViewById<Button>(R.id.retry).setOnClickListener {
                         if (handler.loadHardcore() == true) {
@@ -282,9 +308,6 @@ class levellogic : ComponentActivity(), SensorEventListener {
                         }
                         recreate()
                     }
-                }
-                else -> {
-                    handler.saveLevel(currentlevel)
                 }
             }
         }
@@ -295,5 +318,27 @@ class levellogic : ComponentActivity(), SensorEventListener {
         val effect = VibrationEffect.createOneShot(duration, VibrationEffect.DEFAULT_AMPLITUDE)
         vibrator.vibrate(effect)
     }
+    private fun startTimer() {
+        if (timerJob?.isActive == true) return
+        val ticker = findViewById<TextView>(R.id.ticker)
+        startTime = SystemClock.elapsedRealtime()
+        timerJob = lifecycleScope.launch {
+            while (isActive) {
+                val millis = elapsedBeforePause + SystemClock.elapsedRealtime() - startTime
+                neededtime = (millis / 1000).toInt()
+                ticker.text = String.format("%02d:%02d", neededtime / 60, neededtime % 60)
+                delay(200L)
+            }
+        }
+    }
 
+    private fun stopTimer() {
+        if (timerJob?.isActive == true) {
+            elapsedBeforePause += SystemClock.elapsedRealtime() - startTime
+            neededtime = (elapsedBeforePause / 1000).toInt()
+        }
+        timerJob?.cancel()
+        timerJob = null
+    }
 }
+

@@ -11,6 +11,9 @@
     <string name="newlevels">You found the magic crystal! Thank you!.</string>
     <string name="restart">Restart from mission 1.</string>
     <string name="retry">Try again</string>
+    <string name="score">You needed so many minutes: </string>
+    <string name="deathscrore">You died this often: </string>
+    <string name="bestscore">In your best run you needed so many minutes: </string>
     <string name="youloose">Never mind... You´ve lost!</string>
     <string name="introduction">Yeaaah!!! I knew it would work! Hello, stranger, I am happy to see you have found my invention. Please wait, while I try to connect me with it.</string>
 </resources>
