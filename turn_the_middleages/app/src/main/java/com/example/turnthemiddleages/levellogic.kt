@@ -59,9 +59,19 @@ class levellogic : ComponentActivity(), SensorEventListener {
             val scoreview = findViewById<TextView>(R.id.score)
             val deathscoreview = findViewById<TextView>(R.id.deathscore)
             val bestscoreview = findViewById<TextView>(R.id.bestscore)
-            deathscoreview.setText(getString(R.string.deathscrore) + handler.loaddeathnumber().toString())
-            scoreview.text = String.format(getString(R.string.score) + "%02d:%02d", handler.loadTime() / 60, handler.loadTime() % 60)
-            bestscoreview.text = String.format(getString(R.string.bestscore) + "%02d:%02d", handler.loadbesttime() / 60, handler.loadbesttime() % 60)
+            deathscoreview.setText(
+                getString(R.string.deathscrore) + handler.loaddeathnumber().toString()
+            )
+            scoreview.text = String.format(
+                getString(R.string.score) + "%02d:%02d",
+                handler.loadTime() / 60,
+                handler.loadTime() % 60
+            )
+            bestscoreview.text = String.format(
+                getString(R.string.bestscore) + "%02d:%02d",
+                handler.loadbesttime() / 60,
+                handler.loadbesttime() % 60
+            )
 
             restartbutton.setOnClickListener {
                 handler.saveBestTime()
@@ -92,7 +102,8 @@ class levellogic : ComponentActivity(), SensorEventListener {
 
         menubutton.setOnClickListener {
             gameView?.pause()
-            val topbar = findViewById<LinearLayout>(R.id.topbar)
+            stopTimer()
+            val topbar = findViewById<FrameLayout>(R.id.topbar)
             val gameviewlayout = findViewById<LinearLayout>(R.id.gameviewlayout)
             val menulayout = findViewById<FrameLayout>(R.id.menulayout)
             topbar.visibility = View.GONE
@@ -106,9 +117,10 @@ class levellogic : ComponentActivity(), SensorEventListener {
                 topbar.visibility = View.VISIBLE
                 gameviewlayout.visibility = View.VISIBLE
                 menulayout.visibility = View.GONE
+                startTimer()
             }
             minusonelevel.setOnClickListener {
-                currentlevel += 1
+                currentlevel -= 1
                 //TODO: + zu - austauschen!
                 if (currentlevel < 1) {
                     currentlevel = 1
@@ -131,6 +143,7 @@ class levellogic : ComponentActivity(), SensorEventListener {
                 RectF(2500f, 1650f, 2900f, 1700f),
                 RectF(3000f, 1700f, 3500f, 1750f)
             )
+
             2 -> listOf(
                 RectF(600f, 1650f, 950f, 1700f),
                 RectF(100f, 1200f, 450f, 1250f),
@@ -139,6 +152,7 @@ class levellogic : ComponentActivity(), SensorEventListener {
                 RectF(2500f, 1650f, 2900f, 1700f),
                 RectF(3000f, 1700f, 3500f, 1750f)
             )
+
             3 -> listOf(
                 RectF(600f, 1650f, 950f, 1700f),
                 RectF(100f, 1200f, 450f, 1250f),
@@ -147,6 +161,7 @@ class levellogic : ComponentActivity(), SensorEventListener {
                 RectF(2500f, 1650f, 2900f, 1700f),
                 RectF(3000f, 1700f, 3500f, 1750f)
             )
+
             4 -> listOf(
                 RectF(300f, 1750f, 650f, 1800f),
                 RectF(800f, 1400f, 850f, 1450f),
@@ -155,6 +170,7 @@ class levellogic : ComponentActivity(), SensorEventListener {
                 RectF(2500f, 1650f, 2900f, 1700f),
                 RectF(3000f, 1500f, 3500f, 1550f)
             )
+
             5 -> listOf(
                 RectF(600f, 1650f, 750f, 1700f),
                 RectF(100f, 1200f, 250f, 1250f),
@@ -163,6 +179,7 @@ class levellogic : ComponentActivity(), SensorEventListener {
                 RectF(2300f, 1650f, 2800f, 1700f),
                 RectF(3000f, 1300f, 3200f, 1350f)
             )
+
             6 -> listOf(
                 RectF(800f, 850f, 950f, 900f),
                 RectF(200f, 700f, 450f, 750f),
@@ -170,6 +187,7 @@ class levellogic : ComponentActivity(), SensorEventListener {
                 RectF(2400f, 1650f, 2700f, 1700f),
                 RectF(3000f, 1700f, 3500f, 1750f)
             )
+
             7 -> listOf(
                 RectF(800f, 1150f, 950f, 1200f),
                 RectF(200f, 700f, 450f, 750f),
@@ -177,6 +195,7 @@ class levellogic : ComponentActivity(), SensorEventListener {
                 RectF(2100f, 1450f, 2700f, 1500f),
                 RectF(3000f, 1300f, 3500f, 1350f)
             )
+
             8 -> listOf(
                 RectF(600f, 1650f, 950f, 1700f),
                 RectF(100f, 1200f, 450f, 1250f),
@@ -185,6 +204,7 @@ class levellogic : ComponentActivity(), SensorEventListener {
                 RectF(2500f, 1650f, 2900f, 1700f),
                 RectF(3000f, 1700f, 3500f, 1750f)
             )
+
             9 -> listOf(
                 RectF(600f, 1650f, 950f, 1700f),
                 RectF(300f, 1600f, 450f, 1650f),
@@ -193,6 +213,7 @@ class levellogic : ComponentActivity(), SensorEventListener {
                 RectF(2500f, 1750f, 2700f, 1800f),
                 RectF(3000f, 1500f, 3500f, 1550f)
             )
+
             else -> listOf(
                 RectF(100f, 550f, 250f, 600f),
                 RectF(745f, 500f, 795f, 550f),
@@ -204,9 +225,11 @@ class levellogic : ComponentActivity(), SensorEventListener {
         }
         vibration(this, 50)
         if (currentlevel == 10) {
-            gameView?.loadLevel(currentlevelplatforms, true)
-        } else {
-            gameView?.loadLevel(currentlevelplatforms, false)
+            gameView?.loadLevel(currentlevelplatforms, true, false, 0f, 0f, 0f)
+        } else if (currentlevel == 8){
+            gameView?.loadLevel(currentlevelplatforms, false, true, 1200f, 2000f, 2150f)
+        }else {
+            gameView?.loadLevel(currentlevelplatforms, false, false, 0f, 0f ,0f)
         }
         levelview.text = currentlevel.toString()
     }

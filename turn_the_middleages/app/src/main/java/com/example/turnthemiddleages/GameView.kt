@@ -24,6 +24,15 @@ class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(cont
 
     private var playerX = 200f
     private var playerY = 0f
+    private var enemyX = 0f
+    private var enemyY = 0f
+    private var enemysize = 100f
+    private var minenemyX = 0f
+    private  var maxenemyX = 0f
+    private var enemyactive = false
+    private val enemySpeed = 6f
+    private var enemyDirection = 1f
+    private val enemyRect = RectF()
     private val playerWidth = 100f
     private val playerHeight = 200f
     private var velocityY = 0f
@@ -113,6 +122,13 @@ class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(cont
         }
         updatePlayerRect()
 
+        if (enemyactive) {
+            updateEnemy()
+            if (RectF.intersects(playerRect, enemyRect)) {
+                failed = true
+            }
+        }
+
         if (width > 0) {
             val maxCameraX = (levelWidth - width).coerceAtLeast(0f)
             cameraX = (playerX + playerWidth / 2f - width / 2f).coerceIn(0f, maxCameraX)
@@ -133,6 +149,24 @@ class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(cont
         playerRect.set(playerX, playerY, playerX + playerWidth, playerY + playerHeight)
     }
 
+    private fun updateEnemy() {
+        val rightLimit = (maxenemyX - enemysize).coerceAtLeast(minenemyX)
+
+        enemyX += enemySpeed * enemyDirection
+        if (enemyX >= rightLimit) {
+            enemyX = rightLimit
+            enemyDirection = -1f
+        } else if (enemyX <= minenemyX) {
+            enemyX = minenemyX
+            enemyDirection = 1f
+        }
+        updateEnemyRect()
+    }
+
+    private fun updateEnemyRect() {
+        enemyRect.set(enemyX, enemyY - enemysize, enemyX + enemysize, enemyY)
+    }
+
     private fun draw() {
         val canvas = holder.lockCanvas() ?: return
         try {
@@ -145,6 +179,11 @@ class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(cont
             paint.color = Color.DKGRAY
             for (plat in platforms) {
                 canvas.drawRect(plat, paint)
+            }
+
+            if (enemyactive) {
+                paint.color = Color.RED
+                canvas.drawRect(enemyRect, paint)
             }
 
             paint.color = Color.TRANSPARENT
@@ -180,12 +219,19 @@ class GameView(context: Context, attrs: AttributeSet? = null) : SurfaceView(cont
     fun moveRight() {
         moveRight = true
     }
-
     fun moveLeft() {
         moveLeft = true
     }
 
-    fun loadLevel(newPlatforms: List<RectF>, islastlevel: Boolean) {
+    fun loadLevel(newPlatforms: List<RectF>, islastlevel: Boolean, newenemyactive: Boolean, newenemyY: Float, newminenemyX: Float, newmaxenemyX: Float) {
+        enemyactive = newenemyactive
+        minenemyX = newminenemyX
+        maxenemyX = newmaxenemyX
+        enemyY = newenemyY
+        enemyX = newminenemyX
+        enemyDirection = 1f
+        updateEnemyRect()
+
         platforms = newPlatforms
         playerX = 200f
         playerY = 0f

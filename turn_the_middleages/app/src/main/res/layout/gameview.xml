@@ -15,7 +15,7 @@
 
     </LinearLayout>
 
-    <LinearLayout
+    <FrameLayout
         android:layout_width="match_parent"
         android:id="@+id/topbar"
         android:layout_height="wrap_content"
@@ -25,24 +25,26 @@
             android:id="@+id/levelview"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_gravity="start"
             android:padding="16dp"
             android:textSize="24sp" />
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="0dp"
+            android:layout_gravity="center"
             android:id="@+id/ticker"
-            android:text="XX:XX"
-            android:layout_weight="1" />
+            android:text="XX:XX" />
 
         <TextView
             android:id="@+id/menu"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:padding="16dp"
+            android:layout_gravity="end"
             android:textSize="24sp"
             android:text="☰" />
-    </LinearLayout>
+    </FrameLayout>
 
     <FrameLayout
         android:layout_width="match_parent"
